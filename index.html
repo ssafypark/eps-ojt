@@ -170,6 +170,13 @@ button{font-family:inherit;cursor:pointer}
 .stat b{font-size:clamp(40px,4.4vw,56px);font-weight:700;letter-spacing:-.02em;line-height:1}
 .stat b small{font-size:.42em;font-weight:600;margin-left:4px}
 .stat>span{font-size:14px;color:var(--sub);line-height:1.45;white-space:pre-line}
+.stat-pair{margin-top:18px;width:100%}
+.stat-pair-values{display:flex;gap:24px}
+.stat-pair-item{display:flex;flex:0 0 auto;min-width:92px;flex-direction:column;gap:5px}
+.stat-pair-item b{font-size:clamp(36px,4.4vw,56px);font-weight:700;letter-spacing:-.02em;line-height:1}
+.stat-pair-item b small{font-size:.42em;font-weight:600;margin-left:4px}
+.stat-pair-item>span,.stat-pair>p{font-size:14px;color:var(--sub);line-height:1.45}
+.stat-pair>p{margin-top:10px;white-space:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .panel h3 .tt{font-size:.48em;font-weight:500;color:var(--mute);letter-spacing:0;margin-left:4px}
 .tl{margin:16px 0 6px;max-width:460px}
 .tl .tlh{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:34px}
@@ -289,7 +296,7 @@ footer .row i{display:inline-block;width:1px;height:10px;background:#c7c7cc;marg
 @media (max-height:720px){
   .pts li{font-size:14px;margin:3px 0}
   .panel h3{margin:14px 0 6px}
-  .stat,.vsel,.iface{margin-top:10px}
+  .stat,.stat-pair,.vsel,.iface{margin-top:10px}
   .scene{max-height:20vh}
   .panel{padding:8px 0}
   .panel h3{font-size:30px;margin:10px 0 4px}
@@ -412,7 +419,7 @@ const DATA=[
  {t:'전표',ref:['PAS › 전자(세금)계산서 전표생성', 'PAS › 전표통합관리'],r:'구매팀',s:'print',d:'전표를 생성해 재무 승인을 받고 회계에 반영합니다.',p:['자산은 고정자산 + 투자오더 등록','법인카드는 증빙일 = 카드 사용일'],v:[['건별 전표','송장 건마다 전표를 생성'],['월합 전표','한 달 치를 모아 전표를 생성']],br:{side:'R',via:'EAI',to:'구매전표',m:'구매전표가 PAS로 넘어가 재무 승인 후 회계에 반영됩니다.'}}
 ]},
 {id:'cost_flow',track:'c',name:'원가 흐름',eb:'사용부서 · 구매팀',h:'원가 업무 전체 흐름',sub:'재고자산(식자재·음료자재·상품·저장품) 주문부터 재고, 업장 판매, 재고 소모, 원가 산정, 월마감까지의 처리 순서입니다.',steps:[
- {t:'재고자산 주문',r:'사용부서',s:'type',d:'업장이 식자재·음료자재·상품·저장품 등 재고자산을 주문합니다. 식자재는 매일 Daily Order로 주문합니다 (구매요청 › Daily Order).',p:['재고자산 = 원가·재고 관리가 필요한 품목'],br:{side:'L',via:'EAI',to:'Daily Order',m:'Daily Order 품의가 Brity 결재로 올라갑니다.'}},
+ {t:'재고자산 주문',ref:['구매업무 › 구매요청 › Sec. Order','구매업무 › 구매요청 › Daily Order'],r:'사용부서',s:'type',d:'업장이 식자재·음료자재·상품·저장품 등 재고자산을 주문합니다. 식자재는 매일 Daily Order로 주문합니다.',p:['재고자산 = 원가·재고 관리가 필요한 품목'],br:{side:'L',via:'EAI',to:'Daily Order',m:'Daily Order 품의가 Brity 결재로 올라갑니다.'}},
  {t:'납품·입고',r:'구매팀',h:'검수',s:'check',d:'납품된 재고자산을 검수해 업장 창고에 입고합니다.',p:['입고된 물품은 그대로 업장 재고가 됨']},
  {t:'업장 재고',ref:['원가업무 › 재고관리 › 창고수불명세서'],r:'구매팀',h:'원가',s:'inbox',d:'주방·빠·상품 창고 등에 쌓인 재고를 업장별로 관리합니다.',p:['업장 간 이동은 당일 재료이동(TR) 처리']},
  {t:'업장 판매',r:'사용부서',s:'print',d:'업장 POS(PSS는 HMS POS, 하얏트는 Shiji POS)에서 메뉴를 판매하면 판매 실적이 구매·원가시스템으로 연동됩니다.',br:{side:'H',via:'',sys:['HMS','HRI'],vias:['','SYNC'],to:['PSS 영업장 판매 데이터','하얏트 영업장 판매 데이터'],m:'HMS(PSS) 영업장 판매 데이터와, HRI(하얏트) 영업장 판매 데이터로 레시피대로 재료를 소모하고 원가·재고 관리에 씁니다.'}},
@@ -423,7 +430,7 @@ const DATA=[
 ]},
 {id:'sales',track:'c',name:'판매·원가 산정',eb:'사용부서 · 구매팀',h:'판매 · 원가 산정',sub:'메뉴별 레시피를 만들고, 업장 판매 실적으로 재고를 소모해 양목원가와 원가율을 산정하는 단계입니다.',steps:[
  {t:'레시피 생성',ref:['원가업무 › 레시피관리 › 레시피등록'],r:'사용부서',s:'doc',d:'판매할 메뉴의 레시피(메뉴 1개에 들어가는 재료와 양)를 등록합니다. 레시피가 있어야 판매 시 재료가 소모됩니다.',p:['레시피코드 = POS 원가코드 (판매 메뉴와 연결)','신규 메뉴는 판매 시작 전에 생성']},
- {t:'업장 판매',r:'사용부서',s:'print',d:'업장 POS에서 메뉴를 판매합니다.',v:[['PSS 영업장','HMS POS로 판매합니다.'],['하얏트 영업장','Shiji POS로 판매합니다.']],p:['판매 메뉴에는 레시피코드가 연결되어 있어야 함']},
+ {t:'업장 판매',r:'사용부서',s:'print',d:'업장 POS에서 메뉴를 판매합니다.',v:[['PSS 영업장','HMS, F-City POS로 판매합니다.'],['하얏트 영업장','Shiji POS로 판매합니다.']],p:['판매 메뉴에는 레시피코드가 연결되어 있어야 함']},
  {t:'판매 실적 연동',r:'구매팀',h:'원가',s:'chart',d:'HMS(PSS)와 HRI(하얏트)의 영업장 판매 실적(판매 메뉴·수량)이 구매·원가시스템으로 연동됩니다.',p:['레시피대로 재료가 자동 소모됨','불러온 판매 데이터로 원가·재고 관리'],br:{side:'H',via:'',sys:['HMS','HRI'],vias:['','SYNC'],to:['PSS 영업장 판매 데이터','하얏트 영업장 판매 데이터'],m:'HMS(PSS) 영업장 판매 데이터와, HRI(하얏트) 영업장 판매 데이터로 레시피대로 재료를 소모하고 원가·재고 관리에 씁니다.'}},
  {t:'재고 소모',ref:['원가업무 › 재고관리 › 창고수불명세서'],r:'구매팀',h:'원가',s:'move',d:'판매 수량만큼 레시피에 등록된 재료가 재고에서 자동 소모됩니다.',p:['입고 품목코드와 POS 원가코드(레시피코드)가 같아야 함','재고가 없는 상태에서 판매 시 누락소모 발생 → 원인별 코드 수정, 재고실사 및 TR 처리 후 EPS 입마감 진행']},
  {t:'양목원가 산정',ref:['원가업무 › 실적관리 › DailyCost'],r:'구매팀',h:'원가',s:'print',d:'실적관리(Daily Cost)에서 업장별 양목원가와 소모원가를 확인합니다.',v:[['양목원가','당일 판매소모를 레시피 원가로 계산한 금액'],['소모원가','당일 입고된 금액 (구매·창고·TR 입고)']]},
@@ -432,7 +439,7 @@ const DATA=[
 ]},
 {id:'cost',track:'c',name:'Daily 점검',eb:'구매팀',h:'원가 Daily 점검',sub:'입고·소모·재료이동 데이터를 매일 점검하고 일마감해 월말 원가 오차를 줄이는 업무입니다.',steps:[
  {t:'구매실적 점검',ref:['구매업무 › 구매실적 › 구매실적(입고계정)'],r:'구매팀',h:'원가',s:'doc',d:'품목이 올바른 창고·계정으로 입고되었는지 확인합니다.',p:['식료재료 → 주방, 음료재료 → 빠, 상품 → 상품창고','주방은 상품 입고계정 사용 금지']},
- {t:'누락소모 점검',ref:['원가업무 › 재고관리 › 창고별수불명세서','원가업무 › 재고관리 › 창고수불명세서', '원가업무 › 재고관리 › (-)재고발생현황', '원가업무 › 실적관리 › 재료비소모차이현황'],r:'구매팀',h:'원가',s:'check',d:'재고가 없는데 판매가 잡힌 품목을 찾아 원인을 확인합니다.',p:['매일 오전 10시 창고별수불명세서로 이상 재고 검토'],v:[['코드 불일치','입고 품목코드와 POS 원가코드가 다름'],['TR 누락·지연','재료이동을 안 했거나 늦게 함'],['재고입력 실수','월말 재고 입력 오류'],['레시피 오류','레시피 수량이 실제보다 많음']]},
+ {t:'누락소모 점검',ref:['원가업무 › 재고관리 › 창고별수불명세서','원가업무 › 재고관리 › 창고수불명세서', '원가업무 › 재고관리 › (-)재고발생현황', '원가업무 › 실적관리 › 재료비소모차이현황'],r:'구매팀',h:'원가',s:'check',d:'재고가 없는데 판매가 잡힌 품목을 찾아 원인을 확인합니다.',p:['매일 오전 10시 창고별수불명세서로 이상 재고 검토'],v:[['코드 불일치','입고 품목코드와 POS 원가코드가 다름'],['TR 누락·지연','재료이동을 안 했거나 늦게 처리함'],['재고입력 실수','월말 재고 입력 오류'],['레시피 오류','레시피 수량이 실제보다 많음']]},
  {t:'재료이동 점검',ref:['원가업무 › 재료이동관리 › 재료이동요청','원가업무 › 재료이동관리 › 재료이동처리','원가업무 › 재료이동관리 › 재료이동현황'],r:'구매팀',h:'원가',s:'move',d:'업장 간 재료이동(TR)의 창고·품목·수량을 확인합니다.',p:['TR은 사용부서가 반드시 당일 요청·처리','재료이동은 수정 및 취소 불가하여 착오 발생 시 ITSM 요청']},
  {t:'출고계정 점검',ref:['원가업무 › 마감관리 › 저장품출고계정'],r:'구매팀',h:'원가',s:'doc',d:'구매창고에서 나간 물품의 출고계정을 확인합니다.',p:['출고요청 부서의 출고계정 선택 권한이 없어 구매팀에서 확인 및 수정','출고계정에 저장품 사용 금지(월마감 시 비용미발생 원인)']},
  {t:'오더슬립 점검',ref:['원가업무 › 소모관리 › OrderSlip › 조정및관리'],r:'구매팀',h:'원가',s:'doc',d:'판매 외 소모 처리의 유형·사유·보고서를 확인합니다.',p:['유형: 광고, 시식, 파손, VIP 무상제공 등','파손·유효기간 경과는 근거 사진 필수'],br:{side:'L',via:'EAI',to:'오더슬립 보고',m:'오더슬립 보고서는 전자결재로 (연동 여부 확인 중)'}},
@@ -446,7 +453,7 @@ const DATA=[
  {t:'월마감 실행',ref:['원가업무 › 마감관리 › 월마감'],r:'구매팀',h:'원가',s:'chart',d:'EPS 월마감을 실행합니다.',p:['이후 수정은 월마감 취소(IT) → 수정 → 재실행'],stat:[1,'일 전','목표: 영업일 기준 회계마감일 하루 전 완료']},
  {t:'원가전표 전송',ref:['원가업무 › 마감관리 › SAP원가전표생성'],r:'구매팀',h:'원가',s:'print',d:'원가전표를 생성해 SAP으로 전송합니다. SAP에 들어간 전표는 PAS로 넘어와 승인 전표로 진행됩니다.',p:['예산을 비통제로 전환하므로 전송 전 기획팀과 협의','창고·계정 수정, 물품 금액 변경 등으로 최초 금액과 전표 발송 금액이 다를 수 있음'],stat:[6,'종','식료·음료·저장품·화훼·상품·린넨'],br:{side:'R',via:'EAI',sys:['SAP'],to:'원가전표',m:'원가전표가 SAP으로 전송되고, 이후 PAS로 넘어와 PAS에서 승인 전표를 진행합니다. 마감 때는 SAP에서 직접 확인합니다.'}},
  {t:'재무제표 점검',r:'구매팀',h:'원가',s:'compare',d:'EPS 재고금액과 재무제표 재고자산이 일치하는지 SAP에서 검증합니다.',p:['다르면 TR·계정 재검토 → 대체전표 또는 재마감']},
- {t:'원가보고',r:'구매팀',h:'원가',s:'chart',d:'월간 원가보고서를 작성해 보고합니다.',stat:[2,'%','양목 대비 ±2% 이상 차이는 원인 분석 (계획 대비 ±1%)'],br:{side:'L',via:'EAI',to:'원가 보고',m:'원가보고서를 전자결재로 보고합니다.'}}
+ {t:'원가보고',r:'구매팀',h:'원가',s:'chart',d:'월간 원가보고서를 작성해 보고합니다.',statPair:{items:[['계획 대비',1],['양목 대비',2]],d:'계획 대비 차이 ±1% 이상, 양목원가 대비 차이 ±2% 이상 차이 발생 시 원인을 분석'},br:{side:'L',via:'EAI',to:'원가 보고',m:'원가보고서를 전자결재로 보고합니다.'}}
 ]},
 {id:'stock',track:'c',name:'재고실사',eb:'사용부서 · 구매팀',h:'재고실사',sub:'전산 재고와 실제 재고를 현장에서 대조하는 월간 업무입니다.',steps:[
  {t:'대상 선정',r:'구매팀',h:'원가',s:'compare',d:'실제원가와 양목원가 차이가 큰 업장을 선정합니다.',stat2:[3,'%','전월 실제원가 vs 양목원가 차이 발생 시\n 랜덤 선정 업장 점검 진행']},
@@ -684,6 +691,7 @@ function setStep(i){
     if(st.p)h+=`<ul class="pts">${st.p.map(x=>`<li>${x}</li>`).join('')}</ul>`;
     if(st.stat)h+=`<div class="stat"><b><span class="cnt" data-v="${st.stat[0]}">0</span><small>${st.stat[1]}</small></b><span>${st.stat[2]}</span></div>`;
     if(st.stat2)h+=`<div class="stat"><b><span>±</span><span class="cnt" data-v="${st.stat2[0]}">0</span><small>${st.stat2[1]}</small></b><span>${st.stat2[2]}</span></div>`;
+    if(st.statPair)h+=`<div class="stat-pair"><div class="stat-pair-values">${st.statPair.items.map(([label,value])=>`<div class="stat-pair-item"><b><span>±</span><span class="cnt" data-v="${value}">0</span><small>%</small></b><span>${label}</span></div>`).join('')}</div><p>${st.statPair.d}</p></div>`;
     if(st.v)h+=`<div class="vsel"><div class="pills">${st.v.map((v,k)=>`<button data-k="${k}">${v[0]}</button>`).join('')}</div><div class="vd"></div></div>`;
                                                                                                                                         
     if(st.br){const K=BR[st.br.side]||BR.R,c=K.c,SYS=st.br.sys||[K.sys];
@@ -701,7 +709,7 @@ function setStep(i){
     const v=pb.querySelector('.vsel');if(v){const bs=[...v.querySelectorAll('button')],vd=v.querySelector('.vd');const pick=k=>{bs.forEach((b,j)=>b.classList.toggle('on',j===k));vd.style.opacity=0;setTimeout(()=>{vd.textContent=st.v[k][1];vd.style.opacity=1},120)};bs.forEach((b,k)=>b.onclick=()=>pick(k));
       vd.textContent=st.v.reduce((a,x)=>x[1].length>a.length?x[1]:a,'');vd.style.minHeight=vd.offsetHeight+'px';pick(0)}
     fitPanel();setTimeout(fitPanel,450);
-    const c=pb.querySelector('.cnt');if(c)count(c);
+    pb.querySelectorAll('.cnt').forEach(count);
   },200);
 }
                                                                  
